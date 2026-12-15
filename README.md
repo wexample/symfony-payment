@@ -1,6 +1,6 @@
 # symfony-payment
 
-Version: 7.0.4
+Version: 7.0.5
 
 Payments for Symfony: a guarded status machine, provider-agnostic collection, webhooks and events
 
