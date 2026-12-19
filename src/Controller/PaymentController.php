@@ -10,8 +10,9 @@ use Symfony\Component\Uid\Uuid;
 use Wexample\SymfonyPayment\Repository\PaymentRepository;
 use Wexample\SymfonyPayment\Service\PaymentAccessService;
 use Wexample\SymfonyPayment\Service\PaymentService;
-use Wexample\SymfonyRemotePayment\Exception\InvalidWebhookException;
+use Wexample\SymfonyRemotePayment\Class\PaymentNotification;
 use Wexample\SymfonyRemotePayment\Service\PaymentProviderRegistry;
+use Wexample\SymfonyRemoteWebhook\Helper\WebhookHelper;
 
 /**
  * Machine endpoints: the browser polling a status, providers posting webhooks.
@@ -49,27 +50,11 @@ class PaymentController
         string $provider,
         Request $request
     ): Response {
-        if (! $this->providerRegistry->has($provider, \Wexample\SymfonyRemotePayment\Interface\WebhookParserInterface::class)) {
-            return new Response('', Response::HTTP_NOT_FOUND);
-        }
-
-        // The bag keeps its names lowercase already: the first value of each.
-        $headers = array_map(static fn (array $values): string => (string) ($values[0] ?? ''), $request->headers->all());
-
-        try {
-            $notification = $this->providerRegistry
-                ->getWebhookParser($provider)
-                ->parseWebhook($request->getContent(), $headers);
-        } catch (InvalidWebhookException) {
-            return new Response('', Response::HTTP_BAD_REQUEST);
-        }
-
-        if ($notification) {
-            $this->paymentService->handleNotification($notification);
-        }
-
-        // Any verified event is acknowledged, even unknown or replayed ones,
-        // so that the provider stops retrying.
-        return new Response('', Response::HTTP_OK);
+        // Any verified event is acknowledged, even one that concerns no payment status.
+        return WebhookHelper::receive($this->providerRegistry->findWebhookParser($provider), $request, function (?PaymentNotification $notification): void {
+            if ($notification) {
+                $this->paymentService->handleNotification($notification);
+            }
+        });
     }
 }
