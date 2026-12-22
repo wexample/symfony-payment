@@ -3,7 +3,7 @@
   "description": "Payments for Symfony: a guarded status machine, provider-agnostic collection, webhooks and events",
   "type": "library",
   "license": "MIT",
-  "version": "7.0.7",
+  "version": "8.0.0",
   "autoload": {
     "psr-4": {
       "Wexample\\SymfonyPayment\\": "src/"
@@ -25,9 +25,9 @@
     "wexample/symfony-check": ">=4.0.4",
     "wexample/symfony-helpers": ">=20.0.0",
     "wexample/symfony-money": ">=9.0.0",
-    "wexample/symfony-remote-payment": ">=3.0.4",
-    "wexample/symfony-remote-webhook": ">=1.0.1",
-    "wexample/symfony-api": ">=26.0.0",
+    "wexample/symfony-remote-payment": ">=4.0.0",
+    "wexample/symfony-remote-webhook": ">=2.0.0",
+    "wexample/symfony-api": ">=27.0.0",
     "wexample/php-pseudocode": ">=3.1.0",
     "wexample/symfony-pseudocode": ">=4.0.2",
     "wexample/symfony-geo": ">=10.0.0",
