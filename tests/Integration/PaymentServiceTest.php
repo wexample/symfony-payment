@@ -72,6 +72,23 @@ class PaymentServiceTest extends AbstractPaymentTestCase
         $this->assertSame($payment, $service->getOrCreateForPayable($order, 'card'));
     }
 
+    public function testACardAcceptedAfterARefusedOneIsAPaymentMade(): void
+    {
+        $service = $this->getPaymentService();
+        $payment = $service->getOrCreateForPayable(new TestOrder('o2b', 1000), 'card');
+        $service->initiate($payment);
+        $service->handleNotification($this->getProvider()->fail($payment->getProviderReference(), 'Insufficient funds.'));
+
+        // The payer types another card in the form still open: the provider
+        // says it is paid, with no step in between.
+        $service->handleNotification($this->getProvider()->succeed($payment->getProviderReference()));
+
+        $this->assertSame(PaymentStatus::Succeeded, $payment->getStatus());
+        $this->assertNotNull($payment->getDatePaid());
+        $this->assertNull($payment->getFailureMessage());
+        $this->assertSame(1, $this->getEvents()->count(PaymentSucceededEvent::class));
+    }
+
     public function testAmountChangeReplacesTheOpenPayment(): void
     {
         $service = $this->getPaymentService();

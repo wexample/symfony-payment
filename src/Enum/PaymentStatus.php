@@ -38,8 +38,10 @@ enum PaymentStatus: string
             self::Created => [self::Pending, self::Canceled],
             self::Pending => [self::Processing, self::Succeeded, self::Failed, self::Canceled],
             self::Processing => [self::Succeeded, self::Failed, self::Canceled],
-            // A failed attempt can be retried.
-            self::Failed => [self::Pending, self::Canceled],
+            // A failed attempt can be retried, and the provider may say how
+            // the retry ended at once: another card typed in the form still
+            // open, and accepted, is a payment made.
+            self::Failed => [self::Pending, self::Processing, self::Succeeded, self::Canceled],
             self::Succeeded => [self::PartiallyRefunded, self::Refunded],
             self::PartiallyRefunded => [self::PartiallyRefunded, self::Refunded],
             self::Canceled, self::Refunded => [],
