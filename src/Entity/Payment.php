@@ -238,6 +238,13 @@ class Payment extends AbstractEntity
 
     public function setDescription(?string $description): static
     {
+        // A payable describes itself as it likes, a cart with the titles of all
+        // its items: what the column cannot hold is cut, the database would
+        // refuse the payment otherwise.
+        if (null !== $description && mb_strlen($description) > 255) {
+            $description = mb_substr($description, 0, 254).'…';
+        }
+
         $this->description = $description;
 
         return $this;

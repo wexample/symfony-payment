@@ -3,6 +3,8 @@
 namespace Wexample\SymfonyPayment\Tests\Integration;
 
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
+use Symfony\Component\Security\Core\User\InMemoryUser;
 use Wexample\SymfonyPayment\Enum\PaymentStatus;
 use Wexample\SymfonyPayment\Repository\PaymentRepository;
 use Wexample\SymfonyPayment\Service\PaymentAccessService;
@@ -41,5 +43,15 @@ class PaymentControllerTest extends AbstractPaymentTestCase
         $this->assertSame(PaymentStatus::Succeeded, $stored->getStatus());
 
         $this->assertSame(404, static::$kernel->handle(Request::create('/_payment/webhook/nope', 'POST'))->getStatusCode());
+    }
+
+    public function testRefundsAskedForWhatIsNoPaymentIdAreNotFound(): void
+    {
+        $user = new InMemoryUser('alice', null, ['ROLE_USER']);
+        static::getContainer()->get('security.token_storage')->setToken(new UsernamePasswordToken($user, 'main', $user->getRoles()));
+
+        $response = static::$kernel->handle(Request::create('/_api/payment-refund/list?payment=abc'));
+
+        $this->assertSame(404, $response->getStatusCode());
     }
 }

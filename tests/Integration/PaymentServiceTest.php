@@ -87,6 +87,21 @@ class PaymentServiceTest extends AbstractPaymentTestCase
         $this->assertSame(1500, $second->getAmount());
     }
 
+    public function testADescriptionLongerThanItsColumnIsCut(): void
+    {
+        $service = $this->getPaymentService();
+        // What a cart of twenty lines describes itself with: 358 characters.
+        $payment = $service->create(1000, 'EUR', 'card', description: rtrim(str_repeat('Écharpe en laine, ', 20), ', '));
+
+        $this->getEntityManager()->refresh($payment);
+        $this->assertSame(255, mb_strlen($payment->getDescription()));
+        $this->assertStringStartsWith('Écharpe en laine, Écharpe en laine, ', $payment->getDescription());
+        $this->assertStringEndsWith('…', $payment->getDescription());
+
+        // One that fits is kept whole.
+        $this->assertSame('Order o4', $service->getOrCreateForPayable(new TestOrder('o4', 1000), 'card')->getDescription());
+    }
+
     public function testZeroAmountNeverReachesAProvider(): void
     {
         $service = $this->getPaymentService();

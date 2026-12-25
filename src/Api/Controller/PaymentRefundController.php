@@ -6,6 +6,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Uid\Uuid;
 use Wexample\SymfonyApi\Api\Attribute\ApiAccess;
 use Wexample\SymfonyApi\Api\Attribute\ApiResponseData;
 use Wexample\SymfonyApi\Api\Attribute\QueryOption\StringQueryOption;
@@ -42,7 +43,10 @@ class PaymentRefundController extends AbstractApiController
     ): ApiResponse {
         $this->denyAccessUnlessGranted('IS_AUTHENTICATED');
 
-        $payment = $repository->find((string) self::getQueryOptionValue($request, self::QUERY_OPTION_PAYMENT, ''));
+        // What is no id names no payment: not found, rather than handed to the
+        // database to fail on.
+        $id = (string) self::getQueryOptionValue($request, self::QUERY_OPTION_PAYMENT, '');
+        $payment = Uuid::isValid($id) ? $repository->find(Uuid::fromString($id)) : null;
         $administrator = null !== $administrationRole && $this->isGranted($administrationRole);
 
         if (! $payment || (! $administrator && ! $access->isOwnedBy($payment, $this->getUser()))) {
