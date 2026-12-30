@@ -1,6 +1,6 @@
 # symfony-payment
 
-Version: 9.0.1
+Version: 9.0.2
 
 Payments for Symfony: a guarded status machine, provider-agnostic collection, webhooks and events
 

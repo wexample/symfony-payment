@@ -3,7 +3,7 @@
   "description": "Payments for Symfony: a guarded status machine, provider-agnostic collection, webhooks and events",
   "type": "library",
   "license": "MIT",
-  "version": "9.0.1",
+  "version": "9.0.2",
   "autoload": {
     "psr-4": {
       "Wexample\\SymfonyPayment\\": "src/"
